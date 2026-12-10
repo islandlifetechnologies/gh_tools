@@ -36,11 +36,7 @@ Future<void> main(List<String> args) async {
       defaultsTo: 'true',
       help: 'Scan for the version to exist in the changelog and fail if not.',
     )
-    ..addOption(
-      'dry-run',
-      defaultsTo: 'false',
-      help: 'Perform all calculations but make no changes.',
-    )
+    ..addFlag('dry-run', help: 'Perform all calculations but make no changes.')
     ..addOption(
       'major',
       defaultsTo: 'true',
@@ -72,7 +68,7 @@ Future<void> main(List<String> args) async {
   final useChangelog = parsed['changelog']?.toString().toLowerCase() == 'true';
   final useMajor = parsed['major']?.toString().toLowerCase() == 'true';
   final useMinor = parsed['minor']?.toString().toLowerCase() == 'true';
-  final dryRun = parsed['dry-run']?.toString().toLowerCase() == 'true';
+  final dryRun = parsed['dry-run'] == true;
   final overwrite = parsed['overwrite']?.toString().toLowerCase() == 'true';
   final prefix = parsed['prefix'];
   var branchName = parsed['branch'] as String? ?? '';

@@ -1,3 +1,7 @@
+## 1.1.8
+
+- Switched `dry-run` from a true/false option to a simple flag.
+
 ## 1.1.7
 
 - Found more binaries that needed excluded and excluded them.
