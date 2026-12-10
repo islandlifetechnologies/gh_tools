@@ -57,7 +57,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-dart_pre_commit 1.1.7
+dart_pre_commit 1.1.8
 
 -p, --path                       The path to the project to run the steps against.
                                  (defaults to ".")
@@ -148,7 +148,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-detect_changes 1.1.7
+detect_changes 1.1.8
 
     --filters (mandatory)    Filter definitions (YAML/JSON).
     --mode                   Default filter mode. And requires all filters to match, or will match on any filter.
@@ -298,27 +298,26 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-pubspec_tag 1.1.7
+pubspec_tag 1.1.8
 
-    --branch        Branch name to scan the project for.  Default to the repository's default branch.
-    --changelog     Scan for the version to exist in the changelog and fail if not.
-                    (defaults to "true")
-    --dry-run       Perform all calculations but make no changes.
-                    (defaults to "false")
-    --major         Add a tag for the major version; ie: v1
-                    (defaults to "true")
-    --minor         Add a tag for the minor version; ie: v1.2
-                    (defaults to "true")
-    --overwrite     Overwrite the existing tag if it exsts; fails if false.
-                    (defaults to "true")
-    --path          The path to the project; default is current directory.
-                    (defaults to ".")
-    --prefix        Prefix for the version tag.
-                    (defaults to "v")
--h, --help          Show usage.
--v, --version       Show version.
--r, --repository    Repository to utilize.  Defaults to the current repository.
--t, --token         GitHub access token.
+    --branch          Branch name to scan the project for.  Default to the repository's default branch.
+    --changelog       Scan for the version to exist in the changelog and fail if not.
+                      (defaults to "true")
+    --[no-]dry-run    Perform all calculations but make no changes.
+    --major           Add a tag for the major version; ie: v1
+                      (defaults to "true")
+    --minor           Add a tag for the minor version; ie: v1.2
+                      (defaults to "true")
+    --overwrite       Overwrite the existing tag if it exsts; fails if false.
+                      (defaults to "true")
+    --path            The path to the project; default is current directory.
+                      (defaults to ".")
+    --prefix          Prefix for the version tag.
+                      (defaults to "v")
+-h, --help            Show usage.
+-v, --version         Show version.
+-r, --repository      Repository to utilize.  Defaults to the current repository.
+-t, --token           GitHub access token.
 ```
 <!-- /markup:output -->
 
@@ -349,7 +348,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-scan_pubspec 1.1.7
+scan_pubspec 1.1.8
 
 -f, --format                    Output format.
 
@@ -410,7 +409,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-update_repo_properties 1.1.7
+update_repo_properties 1.1.8
 
 -p, --properties    Properties file path (YAML/JSON).
                     (defaults to ".github/properties.yaml")
