@@ -1,3 +1,7 @@
+## 1.2.1
+
+- Checked in generated files
+
 ## 1.2.0+2
 
 - Support `dart_pre_commit install` as a shorthand for `dart_pre_commit --step install`.
