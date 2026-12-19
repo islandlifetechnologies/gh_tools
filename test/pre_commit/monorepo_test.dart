@@ -80,6 +80,7 @@ repos:
           '      - id: all\n'
           '        name: pkg_b\n'
           '        args: ["--path=packages/pkg_b"]\n'
+          '        files: ^packages/pkg_b/\n'
           '        priority: 2',
         ),
       );
@@ -244,5 +245,207 @@ jobs:
         expect(result.modifiedFiles, isEmpty);
       },
     );
+
+    test('adds new packages from template, removes deleted packages, and preserves custom steps', () {
+      fs.directory('$root/packages/pkg_a').createSync(recursive: true);
+      fs.directory('$root/packages/pkg_c').createSync(recursive: true);
+
+      fs.file('$root/.pre-commit-config.yaml').writeAsStringSync('''
+repos:
+  - repo: https://github.com/islandlifetechnologies/gh_tools
+    rev: v1.2.0
+    hooks:
+      - id: check-version
+        priority: 1
+      - id: monorepo
+        name: monorepo
+        priority: 1
+      - id: custom-gh-hook
+        name: Custom GH Hook
+        entry: dart run tool/custom.dart
+      - id: all
+        name: pkg_a
+        args: ["--path=packages/pkg_a"]
+        files: ^packages/pkg_a/
+        priority: 2
+      - id: all
+        name: pkg_deleted
+        args: ["--path=packages/pkg_deleted"]
+        files: ^packages/pkg_deleted/
+        priority: 2
+  - repo: local
+    hooks:
+      - id: local-custom-step
+        name: Local Custom Step
+        entry: ./tool/check.sh
+        language: system
+''');
+
+      fs.directory('$root/.github/workflows').createSync(recursive: true);
+      fs.file('$root/.github/workflows/pull_request.yaml').writeAsStringSync(
+        r'''
+name: Pull Request Checker
+
+env:
+  filters: |
+    docs:
+      paths: [README.md]
+    pkg_a:
+      paths: [packages/pkg_a/**]
+    pkg_deleted:
+      paths: [packages/pkg_deleted/**]
+
+jobs:
+  detect_changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: islandlifetechnologies/gh_tools@v1
+      - run: |
+          detect_changes --filters "${{ env.filters }}"
+  custom_job:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "custom step preserved"
+''',
+      );
+
+      final result = runMonorepoCheck(absTargetPath: root, fs: fs);
+      expect(result.skipped, isFalse);
+      expect(
+        result.modifiedFiles,
+        equals([
+          '.pre-commit-config.yaml',
+          '.github/workflows/pull_request.yaml',
+        ]),
+      );
+
+      final updatedPreCommit = fs
+          .file('$root/.pre-commit-config.yaml')
+          .readAsStringSync();
+      expect(updatedPreCommit, contains('- id: check-version'));
+      expect(updatedPreCommit, contains('- id: custom-gh-hook'));
+      expect(updatedPreCommit, contains('- id: local-custom-step'));
+      expect(updatedPreCommit, contains('name: pkg_a'));
+      expect(updatedPreCommit, contains('name: pkg_c'));
+      expect(updatedPreCommit, contains('files: ^packages/pkg_c/'));
+      expect(updatedPreCommit, isNot(contains('pkg_deleted')));
+
+      final updatedWorkflow = fs
+          .file('$root/.github/workflows/pull_request.yaml')
+          .readAsStringSync();
+      expect(updatedWorkflow, contains('docs:\n      paths: [README.md]'));
+      expect(
+        updatedWorkflow,
+        contains('pkg_a:\n      paths: [packages/pkg_a/**]'),
+      );
+      expect(
+        updatedWorkflow,
+        contains('pkg_c:\n      paths: [packages/pkg_c/**]'),
+      );
+      expect(updatedWorkflow, isNot(contains('pkg_deleted')));
+      expect(updatedWorkflow, contains('custom_job:'));
+      expect(updatedWorkflow, contains('echo "custom step preserved"'));
+    });
+
+    test('adds new packages from template, removes deleted packages, and preserves custom steps', () {
+      fs.directory('$root/packages/pkg_a').createSync(recursive: true);
+      fs.directory('$root/packages/pkg_c').createSync(recursive: true);
+
+      fs.file('$root/.pre-commit-config.yaml').writeAsStringSync('''
+repos:
+  - repo: https://github.com/islandlifetechnologies/gh_tools
+    rev: v1.2.0
+    hooks:
+      - id: check-version
+        priority: 1
+      - id: monorepo
+        name: monorepo
+        priority: 1
+      - id: custom-gh-hook
+        name: Custom GH Hook
+        entry: dart run tool/custom.dart
+      - id: all
+        name: pkg_a
+        args: ["--path=packages/pkg_a"]
+        files: ^packages/pkg_a/
+        priority: 2
+      - id: all
+        name: pkg_deleted
+        args: ["--path=packages/pkg_deleted"]
+        files: ^packages/pkg_deleted/
+        priority: 2
+  - repo: local
+    hooks:
+      - id: local-custom-step
+        name: Local Custom Step
+        entry: ./tool/check.sh
+        language: system
+''');
+
+      fs.directory('$root/.github/workflows').createSync(recursive: true);
+      fs.file('$root/.github/workflows/pull_request.yaml').writeAsStringSync(
+        r'''
+name: Pull Request Checker
+
+env:
+  filters: |
+    docs:
+      paths: [README.md]
+    pkg_a:
+      paths: [packages/pkg_a/**]
+    pkg_deleted:
+      paths: [packages/pkg_deleted/**]
+
+jobs:
+  detect_changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: islandlifetechnologies/gh_tools@v1
+      - run: |
+          detect_changes --filters "${{ env.filters }}"
+  custom_job:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "custom step preserved"
+''',
+      );
+
+      final result = runMonorepoCheck(absTargetPath: root, fs: fs);
+      expect(result.skipped, isFalse);
+      expect(
+        result.modifiedFiles,
+        equals([
+          '.pre-commit-config.yaml',
+          '.github/workflows/pull_request.yaml',
+        ]),
+      );
+
+      final updatedPreCommit = fs
+          .file('$root/.pre-commit-config.yaml')
+          .readAsStringSync();
+      expect(updatedPreCommit, contains('- id: check-version'));
+      expect(updatedPreCommit, contains('- id: custom-gh-hook'));
+      expect(updatedPreCommit, contains('- id: local-custom-step'));
+      expect(updatedPreCommit, contains('name: pkg_a'));
+      expect(updatedPreCommit, contains('name: pkg_c'));
+      expect(updatedPreCommit, contains('files: ^packages/pkg_c/'));
+      expect(updatedPreCommit, isNot(contains('pkg_deleted')));
+
+      final updatedWorkflow = fs
+          .file('$root/.github/workflows/pull_request.yaml')
+          .readAsStringSync();
+      expect(updatedWorkflow, contains('docs:\n      paths: [README.md]'));
+      expect(
+        updatedWorkflow,
+        contains('pkg_a:\n      paths: [packages/pkg_a/**]'),
+      );
+      expect(
+        updatedWorkflow,
+        contains('pkg_c:\n      paths: [packages/pkg_c/**]'),
+      );
+      expect(updatedWorkflow, isNot(contains('pkg_deleted')));
+      expect(updatedWorkflow, contains('custom_job:'));
+      expect(updatedWorkflow, contains('echo "custom step preserved"'));
+    });
   });
 }

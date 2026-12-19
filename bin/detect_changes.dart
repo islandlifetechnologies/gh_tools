@@ -25,7 +25,10 @@ void main(List<String> args) async {
       help: 'Default filter mode. And requires all filters to match, or will match on any filter.',
     );
 
-  final parsed = ArgUtil(parser: parser).parse(args, token: true);
+  final parsed = ArgUtil(
+    name: 'detect_changes',
+    parser: parser,
+  ).parse(args, token: true);
   final filtersRaw = parsed['filters'] as String?;
 
   if (filtersRaw == null || filtersRaw.trim().isEmpty) {

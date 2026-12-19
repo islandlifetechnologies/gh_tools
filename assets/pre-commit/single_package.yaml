@@ -1,0 +1,22 @@
+repos:
+  - repo: https://github.com/islandlifetechnologies/gh_tools
+    rev: v{{version}}
+    hooks:
+      - id: check-version
+        priority: 1
+      - id: pub-get
+        priority: 1
+      - id: build-runner
+        priority: 1
+      - id: format
+        priority: 2
+      - id: analyze
+        priority: 2
+      - id: test
+        priority: 2
+      - id: integration-test
+        priority: 2
+      - id: changelog-version
+        priority: 2
+      - id: branch-version
+        priority: 2

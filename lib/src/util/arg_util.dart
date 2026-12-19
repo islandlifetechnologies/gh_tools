@@ -8,7 +8,7 @@ import 'package:gh_tools/src/util/pubspec.dart';
 import 'package:github/github.dart';
 
 /// Wraps [ArgParser] with common options (--help, --version).
-class const ArgUtil({required final ArgParser parser}) {
+class const ArgUtil({required final ArgParser parser, final String? name}) {
   /// Parses [args] and handles --help / --version automatically.
   ArgUtilResults parse(
     List<String> args, {
@@ -38,7 +38,7 @@ class const ArgUtil({required final ArgParser parser}) {
     final version = result['version'] as bool;
 
     if (help || version) {
-      print('${Platform.executable} ${kPubspec.version}');
+      print('${name ?? Platform.executable} ${kPubspec.version}');
       if (help) {
         print('');
         print(parser.usage);

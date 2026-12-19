@@ -6,46 +6,46 @@ repos:
         entry: dart run bin/dart_pre_commit.dart --step=pub-get
         language: system
         files: \.dart$
-        require_serial: true
+        priority: 1
       - id: build-runner
         name: Run build_runner
         entry: dart run bin/dart_pre_commit.dart --step=build-runner
         language: system
         files: \.dart$
-        require_serial: true
+        priority: 2
+      - id: markup
+        name: Run markup
+        entry: markup -i README.md
+        language: system
+        pass_filenames: false
+        priority: 2
       - id: format
         name: Format code
         entry: dart run bin/dart_pre_commit.dart --step=format
-        language: dart
+        language: system
         files: \.dart$
-        require_serial: true
+        priority: 3
       - id: analyze
         name: Run "dart analyze"
         entry: dart run bin/dart_pre_commit.dart --step=analyze
         language: system
+        priority: 3
         files: \.dart$
-        require_serial: true
       - id: test
         name: Dart / Flutter test
         entry: dart run bin/dart_pre_commit.dart --step=test
         language: system
         files: \.dart$
-        require_serial: true
-      - id: integration-test
-        name: Dart / Flutter integration test
-        entry: dart run bin/dart_pre_commit.dart --step=integration-test
-        language: system
-        files: \.dart$
-        require_serial: true
+        priority: 3
       - id: changelog-version
         name: Verify Changelog Version
         entry: dart run bin/dart_pre_commit.dart --step=changelog-version
         language: system
         files: \.dart$
-        require_serial: true
+        priority: 3
       - id: branch-version
         name: Verify Branch Version
         entry: dart run bin/dart_pre_commit.dart --step=branch-version
         language: system
         files: \.dart$
-        require_serial: true
+        priority: 3

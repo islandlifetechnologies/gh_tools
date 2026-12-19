@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:args/args.dart';
 import 'package:gh_tools/gh_tools.dart';
 import 'package:test/test.dart';
@@ -43,6 +45,27 @@ void main() {
         () => cliParser.parse(['-v'], allowExit: false),
         throwsA(isA<UnsupportedError>()),
       );
+    });
+
+    test('emits provided tool name on --help and --version', () {
+      final printed = <String>[];
+      final parser = ArgParser();
+      final cliParser = ArgUtil(name: 'my_tool', parser: parser);
+
+      runZoned(
+        () {
+          expect(
+            () => cliParser.parse(['--version'], allowExit: false),
+            throwsA(isA<UnsupportedError>()),
+          );
+        },
+        zoneSpecification: ZoneSpecification(
+          print: (_, _, _, line) => printed.add(line),
+        ),
+      );
+
+      expect(printed, hasLength(1));
+      expect(printed.first, startsWith('my_tool '));
     });
   });
 }

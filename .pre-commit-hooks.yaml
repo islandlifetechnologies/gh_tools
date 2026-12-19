@@ -6,6 +6,15 @@
   files: \.dart$
   require_serial: true
 
+- id: check-version
+  name: Check Pre-Commit Version
+  description: Check .pre-commit-config.yaml rev against the latest gh_tools tag and update if needed.
+  entry: dart_pre_commit --step=check-version
+  language: dart
+  always_run: true
+  pass_filenames: false
+  require_serial: true
+
 - id: monorepo
   name: Monorepo Sync
   description: Ensure .pre-commit-config.yaml and detect_changes workflows include all packages.
@@ -86,6 +95,14 @@
   name: Verify Branch Version
   description: Verify that the version in pubspec.yaml does not match the repo's default branch.
   entry: dart_pre_commit --step=branch-version
+  language: dart
+  files: \.dart$
+  require_serial: true
+
+- id: publish-dry-run
+  name: Dart Pub Publish Dry Run
+  description: Run "dart pub publish --dry-run".
+  entry: dart_pre_commit --step=publish-dry-run
   language: dart
   files: \.dart$
   require_serial: true

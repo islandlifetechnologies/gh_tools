@@ -1,0 +1,73 @@
+name: Tag & Publish
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish.yaml
+      - pubspec.yaml
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: islandlifetechnologies/gh_tools@v1
+
+      - name: Scan Pubspec
+        id: pubspec
+        shell: bash
+        run: scan_pubspec
+
+      - name: Setup Flutter SDK
+        if: steps.pubspec.outputs.PUBSPEC_FLUTTER_SDK == 'true'
+        uses: flutter-actions/setup-flutter@v5
+
+      - name: Setup Dart SDK
+        if: steps.pubspec.outputs.PUBSPEC_FLUTTER_SDK != 'true'
+        uses: dart-lang/setup-dart@v1
+
+      - name: Validate
+        shell: bash
+        run: |
+          set -e
+
+          dart_pre_commit --step=pub-get
+          dart_pre_commit --step=build-runner
+          dart_pre_commit --step=format-fail
+          dart_pre_commit --step=analyze
+          dart_pre_commit --step=test
+          dart_pre_commit --step=integration-test
+          dart_pre_commit --step=changelog-version
+          dart_pre_commit --step=publish-dry-run
+
+      - name: Create Tag
+        shell: bash
+        run: |
+          set -e
+
+          pubspec_tag --token "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Publish
+        shell: bash
+        run: |
+          set -e
+
+          set +e
+          mkdir ~/.config
+          mkdir ~/.config/dart
+
+          set -e
+          printf '${{ secrets.PUB_CREDENTIALS }}' > ~/.config/dart/pub-credentials.json
+
+          dart pub publish --force

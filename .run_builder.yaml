@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/islandlifetechnologies/run_builder/main/lib/src/config/run_builder.schema.json
+# run_builder configuration. See README for all options.
+history: 5
+theme: auto
+autorun: true
+
+# packages:           # omit to auto-detect (current folder and/or workspace packages)
+#   - .
+
+runners:
+  - build:
+      runner: build
+      default: true
+  - format:
+      runner: format
+      default: true
+  - lint:
+      runner: lint
+      default: true
+  - test:
+      runner: test
+      default: true
+  - license:
+      runner: license
+      default: true
+  - changelog:
+      runner: changelog
+      default: true
+  - pubspec_lock:
+      runner: pubspec-lock
+      default: true
+  - clean:
+      runner: clean-build
+      default: true
+      hotkey: c
+  - fix:
+      runner: fix
+      default: true
+      hotkey: f

@@ -1,0 +1,49 @@
+name: Pull Request Checker
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: islandlifetechnologies/gh_tools@v1
+
+      - name: Scan Pubspec
+        id: pubspec
+        shell: bash
+        run: scan_pubspec
+
+      - name: Setup Flutter SDK
+        if: steps.pubspec.outputs.PUBSPEC_FLUTTER_SDK == 'true'
+        uses: flutter-actions/setup-flutter@v5
+
+      - name: Setup Dart SDK
+        if: steps.pubspec.outputs.PUBSPEC_FLUTTER_SDK != 'true'
+        uses: dart-lang/setup-dart@v1
+
+      - name: Validate
+        shell: bash
+        run: |
+          set -e
+
+          dart_pre_commit --step=pub-get
+          dart_pre_commit --step=build-runner
+          dart_pre_commit --step=format-fail
+          dart_pre_commit --step=analyze
+          dart_pre_commit --step=test
+          dart_pre_commit --step=integration-test
+          dart_pre_commit --step=changelog-version
+          dart_pre_commit --step=branch-version
+          dart_pre_commit --step=publish-dry-run

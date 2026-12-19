@@ -46,7 +46,7 @@ That will automatically get the latest binaries for either Linux, MacOS, or Wind
 
 Runs Dart and Flutter pre-commit validation steps when `.dart` files change within a target project path.
 
-For quick usage, run `dart pub global run gh_tools:dart_pre_commit --step install` to create `.pre-commit-config.yaml` and install the `prek` hook.
+For quick usage, run `dart pub global run gh_tools:dart_pre_commit install` (or `--step install`) to create `.pre-commit-config.yaml` (plus `.github/workflows/pull_request.yaml` and `.github/workflows/publish.yaml` if missing) from the embedded single-package or workspace templates and install the `prek` hook.
 <!-- markup:process
 
 command: dart_pre_commit
@@ -57,7 +57,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-dart_pre_commit 1.1.8
+dart_pre_commit 1.2.0
 
 -p, --path                       The path to the project to run the steps against.
                                  (defaults to ".")
@@ -68,12 +68,14 @@ dart_pre_commit 1.1.8
           [branch-version]       Verify that the version in pubspec.yaml does not match the default branch.
           [build-runner]         If build_runner is a dependency or dev_dependency, run "dart run build_runner build".
           [changelog-version]    Verify that the version in pubspec.yaml has an entry in CHANGELOG.md.
+          [check-version]        Check .pre-commit-config.yaml rev against the latest tag and update if needed.
           [format]               Run "dart format" on each existing folder and re-add changed files.
           [format-fail]          Run "dart format --set-exit-if-changed" on each existing folder.
           [install]              Creates / updates the .pre-commit-config.yaml file as necessary.
           [integration-test]     Run "flutter test integration_test" or "dart test integration_test" if an "integration_test" folder exists.
           [monorepo]             Ensure .pre-commit-config.yaml and detect_changes workflows include all packages.
           [pub-get]              Run "dart pub get".
+          [publish-dry-run]      Run "dart pub publish --dry-run".
           [test]                 Run "flutter test" or "dart test" if a "test" folder exists.
 
 -h, --help                       Show usage.
@@ -88,6 +90,8 @@ repos:
   - repo: https://github.com/islandlifetechnologies/gh_tools
     rev: v1
     hooks:
+      - id: check-version
+        priority: 1
       - id: pub-get
         priority: 1
       - id: build-runner
@@ -122,14 +126,19 @@ repos:
     rev: v1
     hooks:
       - id: monorepo
+        name: monorepo
+        priority: 1
+      - id: check-version
         priority: 1
       - id: all
         name: package_one
-        args: [--path=packages/package_one]
+        args: ["--path=packages/package_one"]
+        files: ^packages/package_one/
         priority: 2
       - id: all
         name: package_two
-        args: [--path=packages/package_two]
+        args: ["--path=packages/package_two"]
+        files: ^packages/package_two/
         priority: 2
 ```
 
@@ -148,7 +157,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-detect_changes 1.1.8
+detect_changes 1.2.0
 
     --filters (mandatory)    Filter definitions (YAML/JSON).
     --mode                   Default filter mode. And requires all filters to match, or will match on any filter.
@@ -298,7 +307,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-pubspec_tag 1.1.8
+pubspec_tag 1.2.0
 
     --branch          Branch name to scan the project for.  Default to the repository's default branch.
     --changelog       Scan for the version to exist in the changelog and fail if not.
@@ -348,7 +357,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-scan_pubspec 1.1.8
+scan_pubspec 1.2.0
 
 -f, --format                    Output format.
 
@@ -409,7 +418,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-update_repo_properties 1.1.8
+update_repo_properties 1.2.0
 
 -p, --properties    Properties file path (YAML/JSON).
                     (defaults to ".github/properties.yaml")

@@ -1,4 +1,5 @@
 import 'package:file/file.dart';
+import 'package:gh_tools/src/pre_commit/templates.dart';
 import 'package:yaon/yaon.dart';
 
 /// Result of running the `monorepo` pre-commit check.
@@ -27,6 +28,39 @@ MonorepoCheckResult runMonorepoCheck({
 /// ```
 Set<String> parseIgnoredPackages(String content) =>
     _parseIgnoredPackages(content);
+
+Map<String, dynamic> _buildPackageHookFromTemplate(String pkg) {
+  final block = renderPackageTemplateBlock(kPreCommitWorkspaceTemplate, pkg);
+  if (block != null) {
+    final parsed = yaon.parse(block);
+    if (parsed is List && parsed.isNotEmpty && parsed.first is Map) {
+      return Map<String, dynamic>.from(parsed.first as Map);
+    }
+  }
+  return <String, dynamic>{
+    'id': 'all',
+    'name': pkg,
+    'args': ['--path=packages/$pkg'],
+    'files': '^packages/$pkg/',
+    'priority': 2,
+  };
+}
+
+Map<String, dynamic> _buildWorkflowFilterFromTemplate(String pkg) {
+  final block = renderPackageTemplateBlock(
+    kGithubPullRequestWorkspaceTemplate,
+    pkg,
+  );
+  if (block != null) {
+    final parsed = yaon.parse(block);
+    if (parsed is Map && parsed[pkg] is Map) {
+      return Map<String, dynamic>.from(parsed[pkg] as Map);
+    }
+  }
+  return <String, dynamic>{
+    'paths': ['packages/$pkg/**'],
+  };
+}
 
 String? _extractPackageFromHook(Map<dynamic, dynamic> hook) {
   final id = hook['id']?.toString() ?? '';
@@ -214,23 +248,22 @@ bool _isDetectChangesWorkflow(String content) {
   return usesGhTools && invokesDetectChanges;
 }
 
-bool _isPackageFilterMap(Map<dynamic, dynamic> filtersMap) {
-  for (final value in filtersMap.values) {
-    if (value is Map && value['paths'] is List) {
-      final paths = value['paths'] as List;
-      if (paths.any((p) => p.toString().contains('packages/'))) {
-        return true;
-      }
-    } else if (value is List) {
-      if (value.any((p) => p.toString().contains('packages/'))) {
-        return true;
-      }
-    } else if (value is String && value.contains('packages/')) {
-      return true;
-    }
+bool _isPackageFilterEntry(dynamic value) {
+  if (value is Map && value['paths'] is List) {
+    final paths = value['paths'] as List;
+    return paths.any((p) => p.toString().contains('packages/'));
+  }
+  if (value is List) {
+    return value.any((p) => p.toString().contains('packages/'));
+  }
+  if (value is String) {
+    return value.contains('packages/');
   }
   return false;
 }
+
+bool _isPackageFilterMap(Map<dynamic, dynamic> filtersMap) =>
+    filtersMap.values.any(_isPackageFilterEntry);
 
 String _leadingCommentsPrefix(String rawContent) {
   final lines = rawContent.split(RegExp(r'\r?\n'));
@@ -334,6 +367,7 @@ String? _syncPreCommitConfig({
       : <Map<String, dynamic>>[];
 
   final nonPackageHooks = <Map<String, dynamic>>[];
+  final existingPackageHooks = <String, Map<String, dynamic>>{};
   final existingPackages = <String>[];
   var sawPackageHook = false;
   var orderCanonical = true;
@@ -345,6 +379,7 @@ String? _syncPreCommitConfig({
     if (pkg != null) {
       sawPackageHook = true;
       existingPackages.add(pkg);
+      existingPackageHooks[pkg] = hook;
       if (hook['priority'] != 2) {
         allPackagePrioritiesOk = false;
       }
@@ -387,12 +422,10 @@ String? _syncPreCommitConfig({
     monorepoHook,
     ...nonPackageHooks,
     for (final pkg in expectedPackages)
-      {
-        'id': 'all',
-        'name': pkg,
-        'args': ['--path=packages/$pkg'],
-        'priority': 2,
-      },
+      if (existingPackageHooks.containsKey(pkg))
+        <String, dynamic>{...existingPackageHooks[pkg]!, 'priority': 2}
+      else
+        _buildPackageHookFromTemplate(pkg),
   ];
 
   targetRepo['hooks'] = updatedHooks;
@@ -436,6 +469,7 @@ List<String> _syncWorkflows({
 
     final updated = _updateWorkflowFilters(
       expectedPackages: expectedPackages,
+      ignoredPackages: ignored,
       rawContent: rawContent,
     );
     if (updated != null && updated != rawContent) {
@@ -449,6 +483,7 @@ List<String> _syncWorkflows({
 
 String? _updateWorkflowFilters({
   required List<String> expectedPackages,
+  Set<String> ignoredPackages = const {},
   required String rawContent,
 }) {
   final eol = rawContent.contains('\r\n') ? '\r\n' : '\n';
@@ -523,8 +558,16 @@ String? _updateWorkflowFilters({
     final missing = expectedPackages
         .where((pkg) => !filtersMap.containsKey(pkg))
         .toList();
+    final removed = filtersMap.keys
+        .where(
+          (key) =>
+              !expectedPackages.contains(key) &&
+              !ignoredPackages.contains(key) &&
+              _isPackageFilterEntry(filtersMap[key]),
+        )
+        .toList();
 
-    if (missing.isEmpty) {
+    if (missing.isEmpty && removed.isEmpty) {
       outLines
         ..add(line)
         ..addAll(blockLines)
@@ -534,10 +577,11 @@ String? _updateWorkflowFilters({
     }
 
     changed = true;
+    for (final key in removed) {
+      filtersMap.remove(key);
+    }
     for (final pkg in missing) {
-      filtersMap[pkg] = {
-        'paths': ['packages/$pkg/**'],
-      };
+      filtersMap[pkg] = _buildWorkflowFilterFromTemplate(pkg);
     }
 
     final sortedKeys = filtersMap.keys.toList()..sort();

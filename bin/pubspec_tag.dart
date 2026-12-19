@@ -59,8 +59,10 @@ Future<void> main(List<String> args) async {
     )
     ..addOption('prefix', defaultsTo: 'v', help: 'Prefix for the version tag.');
 
-  final parsed = ArgUtil(parser: parser)
-      .parse(args, repository: true, token: true);
+  final parsed = ArgUtil(
+    name: 'pubspec_tag',
+    parser: parser,
+  ).parse(args, repository: true, token: true);
   final path = parsed['path'];
 
   final fs = LocalFileSystem();

@@ -14,8 +14,10 @@ void main(List<String> args) async {
       help: 'Properties file path (YAML/JSON).',
     );
 
-  final parsed = ArgUtil(parser: parser)
-      .parse(args, repository: true, token: true);
+  final parsed = ArgUtil(
+    name: 'update_repo_properties',
+    parser: parser,
+  ).parse(args, repository: true, token: true);
   final fileName = parsed['properties'] as String;
   final file = File(fileName);
 

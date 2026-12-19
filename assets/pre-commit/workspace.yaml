@@ -1,0 +1,14 @@
+repos:
+  - repo: https://github.com/islandlifetechnologies/gh_tools
+    rev: v{{version}}
+    hooks:
+      - id: monorepo
+        name: monorepo
+        priority: 1
+      - id: check-version
+        priority: 1
+      - id: all
+        name: {{package}}
+        args: ["--path=packages/{{package}}"]
+        files: ^packages/{{package}}/
+        priority: 2
