@@ -1,3 +1,7 @@
+## 1.2.2
+
+- Fixed `publish` job step order in workspace `publish.yaml` template so `actions/checkout@v7` runs before `islandlifetechnologies/gh_tools@v1`.
+
 ## 1.2.1+1
 
 - Checked in generated files
