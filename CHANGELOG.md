@@ -1,4 +1,4 @@
-## 1.2.0+1
+## 1.2.0+2
 
 - Support `dart_pre_commit install` as a shorthand for `dart_pre_commit --step install`.
 - Embedded `.pre-commit-config.yaml` and GitHub Actions (`pull_request.yaml`, `publish.yaml`) templates for both single-package and workspace repositories.
