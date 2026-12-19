@@ -17,6 +17,9 @@ runners:
   - lint:
       runner: lint
       default: true
+      on-error:
+        - fix
+        - ilt_fix
   - test:
       runner: test
       default: true
@@ -37,3 +40,9 @@ runners:
       runner: fix
       default: true
       hotkey: f
+  - ilt_fix:
+      runner: shell
+      default: true
+      hotkey: f
+      values:
+        command: dart run ilt_lints:fix

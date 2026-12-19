@@ -8,7 +8,7 @@ import 'package:gh_tools/src/util/pubspec.dart';
 import 'package:github/github.dart';
 
 /// Wraps [ArgParser] with common options (--help, --version).
-class const ArgUtil({required final ArgParser parser, final String? name}) {
+class const ArgUtil({final String? name, required final ArgParser parser}) {
   /// Parses [args] and handles --help / --version automatically.
   ArgUtilResults parse(
     List<String> args, {

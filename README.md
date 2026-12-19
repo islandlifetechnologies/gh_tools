@@ -57,11 +57,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-<<<<<<< HEAD
-dart_pre_commit 1.2.0+2
-=======
-dart_pre_commit 1.2.1
->>>>>>> 45f27cf (checked in generated files)
+dart_pre_commit 1.2.1+1
 
 -p, --path                       The path to the project to run the steps against.
                                  (defaults to ".")
@@ -161,11 +157,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-<<<<<<< HEAD
-detect_changes 1.2.0+2
-=======
-detect_changes 1.2.1
->>>>>>> 45f27cf (checked in generated files)
+detect_changes 1.2.1+1
 
     --filters (mandatory)    Filter definitions (YAML/JSON).
     --mode                   Default filter mode. And requires all filters to match, or will match on any filter.
@@ -315,11 +307,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-<<<<<<< HEAD
-pubspec_tag 1.2.0+2
-=======
-pubspec_tag 1.2.1
->>>>>>> 45f27cf (checked in generated files)
+pubspec_tag 1.2.1+1
 
     --branch          Branch name to scan the project for.  Default to the repository's default branch.
     --changelog       Scan for the version to exist in the changelog and fail if not.
@@ -369,11 +357,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-<<<<<<< HEAD
-scan_pubspec 1.2.0+2
-=======
-scan_pubspec 1.2.1
->>>>>>> 45f27cf (checked in generated files)
+scan_pubspec 1.2.1+1
 
 -f, --format                    Output format.
 
@@ -434,11 +418,7 @@ output:
 /-->
 <!-- markup:output -->
 ```bash
-<<<<<<< HEAD
-update_repo_properties 1.2.0+2
-=======
-update_repo_properties 1.2.1
->>>>>>> 45f27cf (checked in generated files)
+update_repo_properties 1.2.1+1
 
 -p, --properties    Properties file path (YAML/JSON).
                     (defaults to ".github/properties.yaml")
